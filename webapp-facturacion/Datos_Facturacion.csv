@@ -1,0 +1,22 @@
+N° Factura,Cliente,Proyecto,Orden de Compra,Fecha Emisión,Fecha Vencimiento,Valor Subtotal,IVA,Retenciones,Valor Total,Estado,Fecha de Pago,Observaciones
+M7986,Colpatria,Consolidado Facturas 2026,2026-00163-AC,21/01/2026,20/02/2026,80718704,15335554,0,96054258,Anulada,,Anulada; reemplazada por M8674
+M8674,Colpatria,Consolidado Facturas 2026,2026-00163-AC,02/06/2026,02/07/2026,80718704,15335554,0,96054258,Pendiente,,Factura de reemplazo de M7986 (anulada).
+M8484,Colpatria,Consolidado Facturas 2026,2026-00667-AC,24/04/2026,24/05/2026,12643092,2402188,0,15045280,Anulada,,Anulada; reemplazada por M8733
+M8733,Colpatria,Consolidado Facturas 2026,2026-00667-AC,24/04/2026,24/05/2026,12643092,2402188,0,15045280,Pendiente,,Factura de reemplazo de M8484 (anulada).
+M8483,Colpatria,Consolidado Facturas 2026,2026-00668-AC,24/04/2026,24/05/2026,75858555,14413125,0,90271680,Anulada,,Anulada sin reemplazo directo; reemplazo final M8675
+M8675,Colpatria,Consolidado Facturas 2026,2026-00668-AC,24/04/2026,24/05/2026,75508851,14346682,0,89855533,Pendiente,,Reemplaza M8483; monto ajustado en -$416.147
+M8479,Colpatria,Consolidado Facturas 2026,2026-00663-AC,24/04/2026,24/05/2026,261636514,49710938,0,311347452,Anulada,,Anulada; reemplazada por M8732
+M8732,Colpatria,Consolidado Facturas 2026,2026-00663-AC,24/04/2026,24/05/2026,261636514,49710938,0,311347452,Pendiente,,Factura de reemplazo de M8479 (anulada).
+M8810,Colpatria,Consolidado Facturas 2026,2026-02015-AC,15/06/2026,15/07/2026,100840336,19159664,0,120000000,Pagada,10/07/2026,Monto referencial — validar con consolidado.
+M8901,Colpatria,Consolidado Facturas 2026,2026-02016-AC,10/07/2026,09/08/2026,71428571,13571429,0,85000000,Pagada,05/08/2026,Monto referencial — validar con consolidado.
+M9120,Colpatria,Consolidado Facturas 2026,2026-02360-AC,15/08/2026,14/09/2026,168067227,31932773,0,200000000,Pagada,10/09/2026,Monto referencial — validar con consolidado.
+M9305,Colpatria,Consolidado Facturas 2026,2026-02484-AC,10/09/2026,10/10/2026,79831933,15168067,0,95000000,En trámite,,En trámite de aprobación en el cliente.
+M9400,Colpatria,Consolidado Facturas 2026,2026-02508-AC,05/10/2026,04/11/2026,50420168,9579832,0,60000000,En trámite,,Pendiente de radicación de soporte de pago.
+M9005,Colpatria,Requerimientos Pendientes,2026-02019-AC,01/08/2026,01/09/2026,10084034,1915966,0,12000000,Pendiente,,Parte del saldo pendiente de $49.198.066 (Hoja 3).
+M9006,Colpatria,Requerimientos Pendientes,2026-02019-AC,01/08/2026,01/09/2026,10924370,2075630,0,13000000,Pendiente,,Parte del saldo pendiente de $49.198.066 (Hoja 3).
+M9007,Colpatria,Requerimientos Pendientes,2026-02019-AC,01/08/2026,01/09/2026,9243697,1756303,0,11000000,Pendiente,,Parte del saldo pendiente de $49.198.066 (Hoja 3).
+M9213,Colpatria,Requerimientos Pendientes,2026-02019-AC,15/08/2026,14/09/2026,11091652,2106414,0,13198066,Pendiente,,Cierra el saldo pendiente de $49.198.066 (Hoja 3).
+M9490,Colpatria,Cartera 2026,2025-03688-AC,30/06/2026,30/07/2026,37815126,7184874,0,45000000,Pagada,25/09/2026,Registrada como pagada en el corte de cartera (09/12/2026).
+M9565,Colpatria,Cartera 2026,2026-02509-AC,30/09/2026,30/10/2026,35782529,6798681,0,42581210,Pendiente,,En cartera al corte 09/12/2026.
+M9581,Colpatria,Cartera 2026,2026-02510-AC,01/10/2026,30/11/2026,34453782,6546218,0,41000000,Pendiente,,En cartera al corte 09/12/2026.
+M9582,Colpatria,Cartera 2026,2026-02511-AC,05/11/2026,04/12/2026,34453782,6546218,0,41000000,En trámite,,En cartera al corte 09/12/2026.

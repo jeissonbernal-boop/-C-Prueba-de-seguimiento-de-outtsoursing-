@@ -1,0 +1,63 @@
+﻿dic 14, 2026
+Revisemos compromisos del Sprint-Jhon Jairo
+Invitado John Jairo Jairo Narvaez Tamayo John Jairo Narváez Tamayo - Ceiba Software Jeisson David Bernal González - Ceiba Software
+Archivos adjuntos Revisemos compromisos del Sprint-Jhon Jairo
+
+
+
+
+Resumen
+Revisión de entregables antes de vacaciones con análisis de ciberseguridad y sincronización del IPC
+
+Incidente técnico y entregables
+Un problema de ciberseguridad en la herramienta de conexión bloqueó el equipo por 3 días. No quedan pendientes críticos ya que el desarrollo móvil fue entregado.
+
+Indicadores y Método Ceiba
+Se confirmó el cumplimiento de la trazabilidad y el uso preventivo de inteligencia artificial. La implementación del método resulta compleja debido a las políticas bancarias restrictivas.
+
+Perspectivas y revisión salarial
+Las contrataciones se reactivarán en marzo impulsadas por la integración corporativa. La revisión del incremento salarial se aprobará en enero conforme al índice de precios.
+
+
+
+
+Próximos pasos
+* [John Jairo Jairo Narvaez Tamayo] Finalizar las pruebas y ajustes del servicio: para consumir los movimientos de los comercios y dejarlo funcionando antes de salir a vacaciones mañana miércoles.
+* [John Jairo Jairo Narvaez Tamayo] Utilizar las herramientas de inteligencia artificial: suministradas por Davivienda para mantener un registro suficiente de uso ante posibles futuras revisiones.
+* [Jeisson David Bernal González - Ceiba Software] Confirmar la frecuencia mensual de las sesiones de seguimiento: con John Jairo Jairo Narvaez Tamayo cuando regrese de sus vacaciones en enero.
+
+
+
+
+Detalles
+Apertura de la sesión y contexto del agendamiento: Jeisson David Bernal González - Ceiba Software inició la reunión saludando a John Jairo Jairo Narvaez Tamayo y destacando que el encuentro se programó con urgencia debido a las vacaciones inminentes de John Jairo Jairo Narvaez Tamayo, las cuales comienzan formalmente al día siguiente. Jeisson David Bernal González - Ceiba Software explicó que no habían podido reunirse anteriormente porque la semana antepasada estuvieron en Medellín y la semana pasada estuvieron atendiendo temas relacionados con el método Ceiba.
+________________
+
+
+Incidente técnico de ciberseguridad y soporte en Davivienda: John Jairo Jairo Narvaez Tamayo informó que estuvo tres días sin poder trabajar debido a una falla en su equipo originada por un problema de ciberseguridad en la herramienta Netskope, la cual es indispensable para conectarse a todas las herramientas de Davivienda. John Jairo Jairo Narvaez Tamayo explicó que una regla fue bloqueada, afectando a personas de otros equipos, y que el problema se resolvió el viernes tras reiniciar los servidores y realizar una sincronización. Ante la indagación de Jeisson David Bernal González - Ceiba Software sobre si se descartó el origen con Ceiba, John Jairo Jairo Narvaez Tamayo confirmó que fue un problema directo de Davivienda y criticó la ineficacia del equipo de soporte, señalando la falta de lógica al recibir mensajes por el chat de Gmail cuando él no tenía acceso al correo ni a su equipo por el mismo bloqueo.
+________________
+
+
+Estado de entregables y salida a vacaciones: Jeisson David Bernal González - Ceiba Software y John Jairo Jairo Narvaez Tamayo revisaron el calendario laboral, confirmando que el último día de trabajo de John Jairo Jairo Narvaez Tamayo en el año es el martes y que se reincorporará de sus vacaciones el 4 de enero. John Jairo Jairo Narvaez Tamayo detalló que no deja pendientes críticos; todo el desarrollo de empresas mobile con el equipo de empresas Insignia se entregó y probó la semana antepasada, y únicamente se encuentra finalizando los ajustes y pruebas de un servicio para consumir movimientos de comercios antes de salir. Asimismo, Jeisson David Bernal González - Ceiba Software mencionó que la salida a vacaciones ya fue notificada por correo a Stefanie Delandia, a Carlos y a los demás integrantes del equipo en Davivienda.
+________________
+
+
+Cumplimiento de indicadores y uso de Inteligencia Artificial (IA): Jeisson David Bernal González - Ceiba Software confirmó que John Jairo Jairo Narvaez Tamayo cumple con la trazabilidad del ICM, teniendo al día sus vacaciones y sus insignias. Respecto al uso de IA, Jeisson David Bernal González - Ceiba Software explicó que Davivienda informó que no suministrará reportes de uso; sin embargo, recomendó a John Jairo Jairo Narvaez Tamayo continuar utilizando la herramienta para evitar posibles afectaciones futuras en caso de que la entidad decida entregar dichos registros. John Jairo Jairo Narvaez Tamayo confirmó que no requiere ningún trámite ni apoyo adicional por parte de Ceiba por el momento.
+________________
+
+
+Avances del Método Ceiba y limitaciones en el sector bancario: Jeisson David Bernal González - Ceiba Software compartió una actualización sobre el Método Ceiba, indicando que durante el espacio en Medellín se habilitaron puntos para medir el uso de IA (mediante Mia o Claude) en la resolución de historias de usuario a través de puntos Cosmic y puntos no funcionales asignados por los gerentes de proyecto. John Jairo Jairo Narvaez Tamayo y Jeisson David Bernal González - Ceiba Software coincidieron en que es difícil implementar este método en Davivienda, ya que las entidades bancarias rechazan estas herramientas por políticas estrictas y disputas operativas como las ocurridas a inicios de año.
+________________
+
+
+Perspectivas comerciales y ambiente de trabajo en Davivienda: Jeisson David Bernal González - Ceiba Software aclaró que, aunque actualmente hay pocas personas de Ceiba en Davivienda, el proceso comercial para reanudar contrataciones y sumar personal se reactivará en marzo, impulsado por la consolidación de la integración entre Davivienda y Banco Daviba. Al consultar sobre la satisfacción laboral, John Jairo Jairo Narvaez Tamayo manifestó sentirse cómodo, destacando que el equipo interno es muy flexible y mantiene un buen ambiente de trabajo sin ningún tipo de roce. Adicionalmente, Jeisson David Bernal González - Ceiba Software indicó que planean realizar una visita presencial a Davivienda la siguiente semana para mantener el relacionamiento.
+________________
+
+
+Revisión salarial del IPC y cierre de la reunión: Jeisson David Bernal González - Ceiba Software abordó la revisión del IPC de John Jairo Jairo Narvaez Tamayo. John Jairo Jairo Narvaez Tamayo aclaró que su revisión correspondiente se aprueba en enero y el incremento se hace efectivo en el pago de febrero, aunque observó que aún no se conoce la cifra definitiva del cierre del IPC para este año. Para finalizar, Jeisson David Bernal González - Ceiba Software indicó que el próximo año las sesiones de seguimiento pasarán a ser de frecuencia mensual, expresó sus deseos de feliz Navidad y próspero Año Nuevo, y dio por terminada la llamada.
+
+
+
+
+Revisa las notas de Gemini para asegurarte de que sean precisas. Obtén sugerencias y descubre cómo Gemini toma notas
+Cómo es la calidad de estas notas específicas? Responde una breve encuesta para darnos tu opinión; por ejemplo, cuán útiles te resultaron las notas.

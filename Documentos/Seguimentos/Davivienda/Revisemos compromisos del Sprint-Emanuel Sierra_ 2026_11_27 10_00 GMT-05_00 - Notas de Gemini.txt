@@ -1,0 +1,55 @@
+﻿nov 27, 2026
+Revisemos compromisos del Sprint-Emanuel Sierra
+Invitado Emanuel Ricardo Sierra Muentes - Ceiba Software Emanuel Ricardo Sierra Muentes Jeisson David Bernal González - Ceiba Software
+Archivos adjuntos Revisemos compromisos del Sprint-Emanuel Sierra
+
+
+
+
+Resumen
+Revisión de sistemas y gestión de vacaciones con coordinación operativa.
+
+Revision del estado IPC
+Analisis de falsa alarma del sistema y cancelacion de horas extra.
+
+Programacion de vacaciones
+Validacion del periodo vacacional y solicitud de compensacion economica.
+
+Verificacion de bono
+Consulta sobre la redencion del bono navideño y planificacion de proxima sesion.
+
+
+
+
+Próximos pasos
+* [Jeisson David Bernal González - Ceiba Software] Revisar el estado del IPC: en el sistema para verificar por qué no aparece disponible y comunicar cualquier novedad.
+* [Jeisson David Bernal González - Ceiba Software] Reagendar la próxima sesión: de seguimiento para la fecha estimada del 10 o 12 y avisar al respecto.
+* [Emanuel Ricardo Sierra Muentes] Buscar y revisar el correo: sobre el bono de CREF del año pasado para verificar su redención y responderlo poniendo en copia a Jeisson.
+
+
+
+
+Detalles
+Revisión del Estado del IPC y Evaluación Previa: Jeisson David Bernal González - Ceiba Software contactó a Emanuel Ricardo Sierra Muentes para revisar una falsa alarma del sistema relacionada con el IPC, donde se registró un reporte que posteriormente no apareció habilitado. Emanuel Ricardo Sierra Muentes indicó que la última evaluación de IPC ocurrió en octubre del año pasado. Jeisson David Bernal González - Ceiba Software acordó revisar el estado del sistema en relación con dicho registro.
+________________
+
+
+Actividades Actuales y Cancelación de Horas Extra: Emanuel Ricardo Sierra Muentes informó que la nueva vicepresidencia decidió cancelar la realización de horas extra. Actualmente, Emanuel Ricardo Sierra Muentes se encuentra corrigiendo defectos de desarrollo en pruebas de producción, con tres elementos pendientes en la etapa de pruebas. Respecto a los cambios organizacionales por la unión entre vivienda y de vivan, Emanuel Ricardo Sierra Muentes señaló que continúan trabajando de la forma habitual.
+________________
+
+
+Programación de Vacaciones y Compensación Económica: Jeisson David Bernal González - Ceiba Software y Emanuel Ricardo Sierra Muentes validaron el periodo de vacaciones previsto del 18 al 25 de enero, con fecha de retorno el 26 de enero, totalizando seis días. Asimismo, Emanuel Ricardo Sierra Muentes solicitó el pago de días de vacaciones en dinero el 9 de noviembre, solicitud que cuenta con aprobación para reflejarse en el mes actual.
+________________
+
+
+Verificación y Redención del Bono Navideño de CREF: Emanuel Ricardo Sierra Muentes consultó sobre un correo recibido respecto a un bono navideño de CREF del año anterior, el cual tiene fecha de vencimiento el 12 de diciembre y genera dudas sobre la redención previa del beneficio. Jeisson David Bernal González - Ceiba Software indicó que, si el mensaje llegó a la bandeja de entrada de Emanuel Ricardo Sierra Muentes, esto implica la falta de redención, disponiendo de aproximadamente quince días para reclamarlo antes del vencimiento, sugiriendo además revisar la plataforma Seiba Coins o responder el correo con copia para recibir apoyo técnico.
+________________
+
+
+Planificación de la Próxima Sesión de Seguimiento: Jeisson David Bernal González - Ceiba Software anunció que la próxima sesión se programará en aproximadamente veinte días, debido a un viaje a Medellín la semana siguiente que generará acumulación de pendientes, estimando la reunión entre el 10 y el 12, aunque Emanuel Ricardo Sierra Muentes puede comunicarse mediante llamadas o mensajes en caso de requerir asistencia antes de dicha fecha.
+
+
+
+
+Revisa las notas de Gemini para asegurarte de que sean precisas. Obtén sugerencias y descubre cómo Gemini toma notas
+Cómo es la calidad de estas notas específicas? Responde una breve encuesta para darnos tu opinión; por ejemplo, cuán útiles te resultaron las notas.

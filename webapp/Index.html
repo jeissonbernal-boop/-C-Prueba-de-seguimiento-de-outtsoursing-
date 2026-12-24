@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ceiba · Seguimiento de Personal por Proyecto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+    /* ═══════════════════════════════════════════════════════════════
+       PALETA CORPORATIVA CEIBA — línea gráfica del ecosistema interno
+       (referencia: asignaciones.ceiba.com.co / ceiba.com.co)
+       ═══════════════════════════════════════════════════════════════ */
+    :root {
+      /* Colores institucionales */
+      --ceiba-primario: #12324f;      /* azul petróleo institucional (primario) */
+      --ceiba-primario-osc: #0b2439;  /* hover / headers oscuros */
+      --ceiba-primario-suave: #eaf1f7;/* fondo suave derivado del primario */
+      --ceiba-secundario: #00b39a;    /* verde azulado Ceiba (acento principal) */
+      --ceiba-secundario-osc: #008f7c;/* hover del acento */
+      --ceiba-acento: #8dc63f;        /* verde lima Ceiba (acentos puntuales) */
+
+      /* Neutros claros */
+      --ceiba-fondo: #f3f6f9;         /* fondo general */
+      --ceiba-superficie: #ffffff;    /* tarjetas */
+      --ceiba-borde: #e3e9ef;         /* bordes sutiles */
+      --ceiba-texto: #24313f;         /* texto principal */
+      --ceiba-texto-suave: #64748b;   /* texto secundario */
+
+      /* Estado (alertas / cumplimiento) */
+      --ceiba-ok: #16a34a;
+      --ceiba-ok-fondo: #ecfdf3;
+      --ceiba-warn: #f59e0b;
+      --ceiba-warn-fondo: #fffbeb;
+      --ceiba-danger: #dc2626;
+      --ceiba-danger-fondo: #fef2f2;
+      --ceiba-info: #2563eb;
+
+      /* Forma y sombra */
+      --radio: 12px;
+      --sombra: 0 1px 2px rgba(18, 50, 79, .06), 0 4px 12px rgba(18, 50, 79, .06);
+      --sombra-hover: 0 4px 8px rgba(18, 50, 79, .10), 0 10px 24px rgba(18, 50, 79, .10);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--ceiba-fondo);
+      color: var(--ceiba-texto);
+    }
+    h1, h2, h3, .font-display { font-family: 'Poppins', 'Inter', system-ui, sans-serif; }
+
+    /* ───────── Encabezado institucional ───────── */
+    .topbar {
+      background: var(--ceiba-primario);
+      border-bottom: 3px solid var(--ceiba-secundario);
+    }
+
+    /* ───────── Barra de pestañas tipo portal ───────── */
+    .pestana {
+      color: rgba(255,255,255,.72);
+      border-bottom: 3px solid transparent;
+      transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+    }
+    .pestana:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .pestana.activa { color: #fff; border-color: var(--ceiba-secundario); }
+
+    /* ───────── Tarjetas de tablero ───────── */
+    .card {
+      background: var(--ceiba-superficie);
+      border: 1px solid var(--ceiba-borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+    }
+    .card:hover { box-shadow: var(--sombra-hover); }
+    .card-titulo {
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--ceiba-texto-suave);
+    }
+    .kpi-num { font-family: 'Poppins', sans-serif; }
+
+    /* ───────── Chips y badges ───────── */
+    .chip-ctx {
+      font-size: 11px; font-weight: 600; color: var(--ceiba-primario);
+      background: var(--ceiba-primario-suave); border: 1px solid #d3e0ec;
+      border-radius: 999px; padding: 2px 10px;
+    }
+
+    /* ───────── Botón principal ───────── */
+    .btn-detalle {
+      background: var(--ceiba-primario); color: #fff;
+      border-radius: 10px; font-weight: 600; font-size: 13px;
+      padding: 8px 14px; transition: background .2s ease, transform .15s ease;
+    }
+    .btn-detalle:hover { background: var(--ceiba-secundario-osc); }
+    .btn-detalle:active { transform: scale(.98); }
+
+    /* ───────── Tarjetas KPI por proyecto ───────── */
+    .kpi { border: none; color: #fff; }
+    .kpi:hover { box-shadow: var(--sombra-hover); transform: translateY(-2px); }
+    .kpi.kpi-activo { outline: 3px solid var(--ceiba-acento); outline-offset: 2px; }
+    .kpi-card, .kpi-total { background: var(--ceiba-primario); }
+    .kpi-indigo { background: linear-gradient(135deg, #1e3a8a, #312e81); }
+    .kpi-amber  { background: linear-gradient(135deg, #b45309, #c2410c); }
+    .kpi-rose   { background: linear-gradient(135deg, #9f1239, #9d174d); }
+    .kpi-sky    { background: linear-gradient(135deg, #0369a1, #1d4ed8); }
+    .kpi-violet { background: linear-gradient(135deg, #6d28d9, #7e22ce); }
+    .chip-proy { background: var(--ceiba-primario-suave); color: var(--ceiba-primario); }
+
+    /* ───────── Acordeones (persona y bloque de proyecto) ───────── */
+    .detalle-panel, .bloq-panel {
+      display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease;
+    }
+    .detalle-panel.abierto, .bloq-panel.abierto { grid-template-rows: 1fr; }
+    .detalle-panel > .detalle-inner, .bloq-panel > .bloq-inner { overflow: hidden; }
+    .chev { transition: transform .3s ease; }
+
+    .seguimiento { white-space: pre-line; }
+
+    /* ───────── Filtros ───────── */
+    .campo-filtro {
+      background: #fff; color: var(--ceiba-texto);
+      border: 1px solid var(--ceiba-borde); border-radius: 10px;
+      font-size: 13px; font-weight: 500; padding: 8px 12px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+      cursor: pointer;
+    }
+    .campo-filtro:focus {
+      outline: none; border-color: var(--ceiba-secundario);
+      box-shadow: 0 0 0 3px rgba(0, 179, 154, .18);
+    }
+
+    /* ───────── Spinner ───────── */
+    .spinner {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 4px solid var(--ceiba-borde); border-top-color: var(--ceiba-secundario);
+      animation: gira .9s linear infinite;
+    }
+    @keyframes gira { to { transform: rotate(360deg); } }
+
+    /* ───────── Responsive: navegación con scroll horizontal en móvil ───────── */
+    .nav-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 640px) {
+      .card { border-radius: 10px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ══════════════ ENCABEZADO INSTITUCIONAL CEIBA ══════════════ -->
+  <header class="topbar text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <!-- ╔══════════════════════════════════════════════════════════════╗
+             ║  LOGOTIPO CEIBA: reemplaza el "src" por la URL oficial del   ║
+             ║  logo (o un data:image/...;base64,...). Si la imagen falla   ║
+             ║  se oculta sola y queda la marca de texto "CEIBA".           ║
+             ║  Recomendado: SVG o PNG claro, fondo transparente, h ~40px.  ║
+             ╚══════════════════════════════════════════════════════════════╝ -->
+        <img id="logoCeiba" src="https://placehold.co/160x44/12324f/ffffff?text=CEIBA"
+             alt="Ceiba Software" class="h-10 w-auto object-contain"
+             onerror="this.style.display='none'" />
+        <div class="min-w-0">
+          <h1 class="font-display text-lg sm:text-xl font-700 font-bold tracking-tight leading-tight truncate">Seguimiento de Personal por Proyecto</h1>
+          <p class="text-[13px] text-white/70 mt-0.5">Insignias · Vacaciones · Cumplimiento IPC</p>
+        </div>
+      </div>
+
+      <!-- Filtros (se conservan los mismos ids para no tocar el JS) -->
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="flex items-center gap-2 text-[13px]">
+          <span class="font-semibold text-white/70">Cliente:</span>
+          <select id="filtroCliente" class="campo-filtro">
+            <option value="__todos__">Todos los clientes</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 text-[13px]">
+          <span class="font-semibold text-white/70">Proyecto:</span>
+          <select id="filtroProyecto" class="campo-filtro">
+            <option value="__todos__">Todos los proyectos</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 text-[13px]">
+          <span class="font-semibold text-white/70">Buscar:</span>
+          <input id="buscador" type="search" placeholder="Nombre, correo, ciudad…" class="campo-filtro w-40 sm:w-48" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Navegación por pestañas (misma lógica data-pestana del JS) -->
+    <nav class="max-w-6xl mx-auto px-2 sm:px-6 flex gap-1 text-[13px] font-semibold nav-scroll" aria-label="Secciones">
+      <button data-pestana="tablero" class="pestana activa px-4 py-3 whitespace-nowrap">📊 Resumen y tableros</button>
+      <button data-pestana="clientes" class="pestana px-4 py-3 whitespace-nowrap">👥 Clientes</button>
+      <button data-pestana="ranking" class="pestana px-4 py-3 whitespace-nowrap">🏆 Ranking de Cumplimiento por Cliente</button>
+    </nav>
+  </header>
+
+  <!-- ══════════════ CONTENIDO ══════════════ -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Aviso de vista previa local -->
+    <div id="notaVistaPrevia" class="hidden mb-5">
+      <div class="card p-4 text-sm" style="border-left:4px solid var(--ceiba-warn); background:var(--ceiba-warn-fondo)">
+        <p class="font-bold mb-0.5" style="color:#92400e">👁️ Modo vista previa</p>
+        <p class="text-amber-800">Estás viendo el archivo <b>Index.html</b> abierto directamente (sin Google Apps Script), con los mismos 16 registros reales incrustados. En el despliegue oficial los datos se leen en vivo de la hoja <b>Personal</b>.</p>
+      </div>
+    </div>
+
+    <!-- ══════════ PESTAÑA 1: RESUMEN Y TABLEROS ══════════ -->
+    <div id="vista-tablero" class="space-y-6">
+
+    <!-- ────── Tablero de Insignias de Roles Autónomos ────── -->
+    <section aria-label="Tablero de insignias" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="font-display text-lg sm:text-xl font-bold" style="color:var(--ceiba-primario)">🏅 Tablero de Insignias de Roles Autónomos</h2>
+        <span id="insigniasContexto" class="chip-ctx"></span>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <!-- Cumplimiento general -->
+        <div class="card p-5 flex flex-col justify-between">
+          <h3 class="card-titulo mb-2">Cumplimiento general (5/5 insignias)</h3>
+          <div class="flex items-end gap-3">
+            <span id="pctCumplimiento" class="kpi-num text-5xl font-extrabold leading-none" style="color:var(--ceiba-secundario)">0%</span>
+            <span id="cntCompletados" class="text-sm font-semibold pb-1" style="color:var(--ceiba-texto-suave)">0 de 0 personas</span>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden mt-3" style="background:var(--ceiba-primario-suave)">
+            <div id="barraCumplimiento" class="h-full rounded-full transition-all duration-500" style="width:0%;background:linear-gradient(90deg,var(--ceiba-secundario),var(--ceiba-acento))"></div>
+          </div>
+        </div>
+
+        <!-- Distribución por nivel -->
+        <div class="card p-5 lg:col-span-2">
+          <h3 class="card-titulo mb-3">Distribución por nivel</h3>
+          <div id="distNiveles" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Avance por Proyecto / Cliente -->
+      <div class="card p-5">
+        <h3 class="card-titulo mb-3">Avance de certificación por Proyecto / Cliente</h3>
+        <div id="avancePorProyecto" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ────── Tablero Resumen de Vacaciones Pendientes ────── -->
+    <section aria-label="Tablero de vacaciones" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="font-display text-lg sm:text-xl font-bold" style="color:var(--ceiba-primario)">🏖️ Tablero Resumen de Vacaciones Pendientes</h2>
+        <span id="vacacionesContexto" class="chip-ctx"></span>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <!-- Total global -->
+        <div class="card p-5 flex flex-col justify-between">
+          <h3 class="card-titulo mb-2">Total global de días pendientes</h3>
+          <div class="flex items-end gap-3">
+            <span id="totalDiasVac" class="kpi-num text-5xl font-extrabold leading-none" style="color:var(--ceiba-primario)">0</span>
+            <span id="totalDiasVacNota" class="text-sm font-semibold pb-1" style="color:var(--ceiba-texto-suave)">días</span>
+          </div>
+          <div id="vacResumenPersonas" class="text-xs mt-3" style="color:var(--ceiba-texto-suave)"></div>
+        </div>
+
+        <!-- Personas con mayor acumulación (alerta) -->
+        <div class="card p-5 lg:col-span-2">
+          <h3 class="card-titulo mb-3">
+            Personas con mayor acumulación <span class="normal-case font-semibold" style="color:var(--ceiba-danger)">(umbral alto: ≥<span id="umbralTexto"></span> días)</span>
+          </h3>
+          <div id="vacAlertas" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Desglose por Cliente (cuadrícula con acordeón) -->
+      <div class="card p-5">
+        <h3 class="card-titulo mb-1">Días pendientes acumulados por Cliente</h3>
+        <p class="text-xs mb-3" style="color:var(--ceiba-texto-suave)">
+          Umbral de alerta: <b>&gt;<span id="umbralAlertaVacTexto"></span> días</b> por persona · Haz clic en una tarjeta para ver el desglose.
+        </p>
+        <div id="vacDesgloseCliente" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- KPIs por proyecto (tarjetas generadas por JS) -->
+    <section id="kpis" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="Indicadores"></section>
+
+    </div><!-- /vista-tablero -->
+
+    <!-- ══════════ PESTAÑA 3: CLIENTES (acordeones por cliente) ══════════ -->
+    <div id="vista-clientes" class="space-y-5 hidden">
+      <section aria-label="Clientes" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-lg sm:text-xl font-bold" style="color:var(--ceiba-primario)">👥 Clientes y su Personal</h2>
+            <span id="clientesContexto" class="chip-ctx"></span>
+          </div>
+          <!-- Botones de control global del acordeón -->
+          <div class="flex items-center gap-2">
+            <button id="btnExpandirClientes" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition hover:opacity-90"
+              style="background:var(--ceiba-primario-suave); color:var(--ceiba-primario); border:1px solid #d3e0ec">⏬ Expandir todos</button>
+            <button id="btnContraerClientes" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition hover:opacity-90"
+              style="background:#fff; color:var(--ceiba-texto-suave); border:1px solid var(--ceiba-borde)">⏫ Contraer todos</button>
+          </div>
+        </div>
+        <p class="text-xs" style="color:var(--ceiba-texto-suave)">
+          Haz clic en un cliente para ver el personal de sus proyectos · Al usar el buscador o filtrar un cliente específico, los resultados se expanden automáticamente.
+        </p>
+        <div id="listaClientes" class="space-y-4"></div>
+      </section>
+    </div><!-- /vista-clientes -->
+
+    <!-- ══════════ PESTAÑA 2: RANKING DE CUMPLIMIENTO POR CLIENTE ══════════ -->
+    <div id="vista-ranking" class="space-y-5 hidden">
+      <section aria-label="Ranking de cumplimiento" class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="font-display text-lg sm:text-xl font-bold" style="color:var(--ceiba-primario)">🏆 Ranking de Cumplimiento por Cliente</h2>
+          <span class="chip-ctx">Puntaje ponderado: insignias <b id="pesoInsigniasTexto"></b>% + vacaciones <b id="pesoVacacionesTexto"></b>% + competencias <b id="pesoCompetenciasTexto"></b>%</span>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="card-titulo mb-3">Criterios evaluados (0 a 100 puntos)</h3>
+          <div class="grid gap-3 sm:grid-cols-3 text-sm">
+            <div class="rounded-xl p-3" style="border:1px solid #bbe7c9; background:var(--ceiba-ok-fondo)">
+              <p class="font-bold" style="color:#15803d">🏅 Insignias — <span id="pesoInsigniasCriterio"></span>%</p>
+              <p class="mt-1" style="color:var(--ceiba-texto-suave)">Porcentaje de avance hacia las 5/5 insignias de roles autónomos.</p>
+            </div>
+            <div class="rounded-xl p-3" style="border:1px solid #fde4b8; background:var(--ceiba-warn-fondo)">
+              <p class="font-bold" style="color:#b45309">🏖️ Vacaciones — <span id="pesoVacacionesCriterio"></span>%</p>
+              <p class="mt-1" style="color:var(--ceiba-texto-suave)">Cumplimiento completo al estar dentro del límite permitido (≤ <b id="limiteRankingTexto"></b> días pendientes).</p>
+            </div>
+            <div class="rounded-xl p-3" style="border:1px solid #d3e0ec; background:var(--ceiba-primario-suave)">
+              <p class="font-bold" style="color:var(--ceiba-primario)">⭐ Competencias — <span id="pesoCompetenciasCriterio"></span>%</p>
+              <p class="mt-1" style="color:var(--ceiba-texto-suave)">Promedio general de las 7 competencias (escala 1 a 5). Sin evaluar = 0 puntos en este rubro.</p>
+            </div>
+          </div>
+          <p class="text-[11px] mt-3" style="color:var(--ceiba-texto-suave)">
+            El puntaje total (suma ponderada, sobre 100 puntos) define la posición dentro del ranking. En caso de empate, se desempata por el promedio más alto en competencias.
+          </p>
+        </div>
+
+        <div id="rankingClientes" class="space-y-4"></div>
+      </section>
+    </div><!-- /vista-ranking -->
+  </main>
+
+  <footer class="text-center text-xs pb-8" style="color:#94a3b8">
+    Ceiba Software · Datos leídos de la hoja <b>Personal</b> vía Google Apps Script · <span id="horaCarga"></span>
+  </footer>
+
+  <!-- ══════════════ SPINNER DE CARGA ══════════════ -->
+  <div id="carga" class="fixed inset-0 z-50 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+    <div class="spinner" role="status" aria-label="Cargando"></div>
+    <p class="font-semibold" style="color:var(--ceiba-primario)">Cargando datos del personal…</p>
+    <p id="diagEstado" style="font-size:11px;color:#64748b;max-width:420px;text-align:center"></p>
+  </div>
+
+  <!-- ══════════════ ERROR GLOBAL ══════════════ -->
+  <div id="errorGlobal" class="hidden max-w-3xl mx-auto px-4 mt-10">
+    <div class="card p-5 text-sm" style="border-left:4px solid var(--ceiba-danger); background:var(--ceiba-danger-fondo)">
+      <p class="font-bold mb-1" style="color:#b91c1c">⚠️ No se pudieron cargar los datos</p>
+      <p id="errorTexto" class="whitespace-pre-line leading-relaxed" style="color:#7f1d1d"></p>
+    </div>
+  </div><script>
+  (function () {
+    'use strict';
+
+    var COL_PROYECTO = 'Proyecto';
+    var COL_CLIENTE = 'Cliente';
+
+    /* ── Evaluación de competencias (escala 1 a 5) ──
+     * Clave = encabezado de la columna en la hoja "Personal";
+     * etiqueta = texto que se muestra en el detalle de cada persona. */
+    var COMPETENCIAS = [
+      { col: 'Comp Empático',               etiqueta: 'Empático' },
+      { col: 'Comp Solucionador',           etiqueta: 'Solucionador (validación técnica en proyecto)' },
+      { col: 'Comp Apasionado',             etiqueta: 'Apasionado' },
+      { col: 'Comp Aprende Continuamente',  etiqueta: 'Aprende continuamente' },
+      { col: 'Comp Movilizador',            etiqueta: 'Movilizador' },
+      { col: 'Comp Desarrolla Equipos',     etiqueta: 'Desarrolla equipos' },
+      { col: 'Comp Asertivo',               etiqueta: 'Asertivo' }
+    ];
+    var ETIQUETAS_NIVEL_COMP = { 1: 'Muy bajo', 2: 'Bajo', 3: 'Medio', 4: 'Alto', 5: 'Muy alto' };
+    var COLORES_NIVEL_COMP = {
+      1: { barra: 'bg-red-500',      chip: 'bg-red-100 text-red-700' },
+      2: { barra: 'bg-orange-400',   chip: 'bg-orange-100 text-orange-700' },
+      3: { barra: 'bg-amber-400',    chip: 'bg-amber-100 text-amber-800' },
+      4: { barra: 'bg-emerald-500',  chip: 'bg-emerald-100 text-emerald-800' },
+      5: { barra: 'bg-[var(--ceiba-secundario)]', chip: 'bg-teal-100 text-teal-800' }
+    };
+
+    /* ══════════════ PARÁMETROS CONFIGURABLES ══════════════
+     * LÍMITE_VACACIONES_PERMITIDAS: máximo de días de vacaciones
+     * pendientes permitidos para contar como "al día" en los tableros
+     * de vacaciones. El Ranking de Cumplimiento usa su propio límite:
+     * LIMITE_VACACIONES_RANKING (ver "Pesos del Ranking" más abajo).
+     * UMBRAL_ALERTA_DIAS: a partir de cuántos días acumulados
+     * se marca alerta (amarilla) y alerta crítica (roja) en los
+     * tableros de vacaciones. Ajusta estos valores a criterio. */
+    var UMBRAL_ALERTA_DIAS = 15;
+    var LÍMITE_VACACIONES_PERMITIDAS = 5;
+    var UMBRAL_AVISO_DIAS = 10;
+    /* Umbral configurable para las alertas del Tablero de Vacaciones por
+     * Cliente: un cliente se marca en alerta si AL MENOS UNA persona tiene
+     * más de este número de días pendientes. Modifica aquí si cambia la política. */
+    var UMBRAL_ALERTA_VACACIONES = 15;
+
+    /* ── Pesos del Ranking de Cumplimiento (constantes configurables) ──
+     * Los tres pesos deben sumar 100%. Ajusta aquí si cambia la política. */
+    var PESO_INSIGNIAS = 30;     // % del puntaje por avance de insignias (0 a 5/5).
+    var PESO_VACACIONES = 30;    // % del puntaje por vacaciones dentro del límite.
+    var PESO_COMPETENCIAS = 40;  // % del puntaje por promedio de competencias (1 a 5).
+    /* Días de vacaciones pendientes máximos para cumplir el criterio (≤ cumple). */
+    var LIMITE_VACACIONES_RANKING = 15;
+    /* Promedio mínimo de las 7 competencias para considerarlo "sobresaliente". */
+    var PROMEDIO_SOBRESALIENTE = 4;
+
+    var GRADIENTES = [
+      'kpi-card',
+      'kpi-card kpi-indigo',
+      'kpi-card kpi-amber',
+      'kpi-card kpi-rose',
+      'kpi-card kpi-sky',
+      'kpi-card kpi-violet'
+    ];
+    var CHIP_PROYECTO = [
+      'chip-proy', 'bg-indigo-100 text-indigo-800', 'bg-amber-100 text-amber-800',
+      'bg-rose-100 text-rose-800', 'bg-sky-100 text-sky-800', 'bg-violet-100 text-violet-800',
+      'bg-lime-100 text-lime-800', 'bg-cyan-100 text-cyan-800'
+    ];
+
+    /* Calificación de una competencia (1-5) o null si está sin evaluar. */
+    function valorCompetencia(p, col) {
+      var n = parseInt(p[col], 10);
+      return (isNaN(n) || n < 1 || n > 5) ? null : n;
+    }
+
+    /* Promedio de las 7 competencias evaluadas (null si ninguna tiene nota). */
+    function promedioCompetencias(p) {
+      var suma = 0, n = 0;
+      COMPETENCIAS.forEach(function (c) {
+        var v = valorCompetencia(p, c.col);
+        if (v !== null) { suma += v; n++; }
+      });
+      return n ? Math.round((suma / n) * 10) / 10 : null;
+    }
+    var AVATAR_PROYECTO = [
+      'bg-[var(--ceiba-primario)]', 'bg-indigo-600', 'bg-amber-600', 'bg-rose-600', 'bg-sky-600', 'bg-violet-600'
+    ];
+
+    var estado = { personal: [], filtroCliente: '__todos__', filtroProyecto: '__todos__', buscador: '' };
+    var mapaProyecto = {};
+
+    /* ─────────────── Utilidades ─────────────── */
+
+    function $(id) { return document.getElementById(id); }
+
+    function esc(t) {
+      return String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function iniciales(nombre) {
+      var partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+      if (!partes.length) return '??';
+      return partes.slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+    }
+
+    function texto(o) {
+      var s = String(o === null || o === undefined ? '' : o).trim();
+      if (!s || /^(pendiente|sin registro|sin programar|n\/a|-)$/i.test(s)) return '';
+      return s;
+    }
+
+    function normalizaFecha(v) {
+      if (!v) return null;
+      if (v instanceof Date && !isNaN(v.getTime())) return v;
+      // Admite "dd/mm/aaaa" de forma explícita (evita ambigüedad del motor de JS).
+      var m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      var d = new Date(v);
+      return (d instanceof Date && !isNaN(d.getTime())) ? d : null;
+    }
+
+    function diasHasta(v) {
+      var d = normalizaFecha(v);
+      if (!d) return null;
+      var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      return Math.round((d.getTime() - hoy.getTime()) / 86400000);
+    }
+
+    function textoFecha(v) {
+      if (!texto(v)) return 'Sin programar';
+      var d = normalizaFecha(v);
+      if (!d) return esc(String(v));
+      var txt = d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
+    function num(v) {
+      var n = parseInt(v, 10);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function insigniasDe(p) {
+      var n = num(p['Insignias Roles Autónomos']);
+      return Math.max(0, Math.min(5, n));
+    }
+
+    function idxProyecto(nombre) {
+      var pr = String(nombre || 'Sin proyecto').trim() || 'Sin proyecto';
+      if (!(pr in mapaProyecto)) mapaProyecto[pr] = Object.keys(mapaProyecto).length;
+      return mapaProyecto[pr];
+    }
+
+    function chipIPC(dias) {
+      if (dias === null) return { cls: 'bg-slate-100 text-slate-500', txt: 'Sin fecha programada' };
+      if (dias < 0) return { cls: 'bg-red-100 text-red-700', txt: 'Vencida hace ' + (-dias) + ' día(s)' };
+      if (dias === 0) return { cls: 'bg-red-100 text-red-700', txt: '¡Hoy!' };
+      if (dias <= 7) return { cls: 'bg-red-100 text-red-700', txt: 'En ' + dias + ' día(s)' };
+      if (dias <= 30) return { cls: 'bg-amber-100 text-amber-700', txt: 'En ' + dias + ' días' };
+      return { cls: 'bg-emerald-100 text-emerald-700', txt: 'En ' + dias + ' días' };
+    }
+
+    /* ─────────────── Filtros combinados ─────────────── */
+
+    function personalFiltrado() {
+      var q = estado.buscador.toLowerCase();
+      return estado.personal.filter(function (p) {
+        if (estado.filtroCliente !== '__todos__' &&
+            String(p[COL_CLIENTE] || '').trim() !== estado.filtroCliente) return false;
+        if (estado.filtroProyecto !== '__todos__' &&
+            String(p[COL_PROYECTO] || '').trim() !== estado.filtroProyecto) return false;
+        if (q) {
+          var holo = [p['Nombre Completo'], p['Correo'], p['Ciudad'], p['Celular'], p[COL_PROYECTO], p[COL_CLIENTE]]
+            .map(function (c) { return String(c || '').toLowerCase(); }).join(' ');
+          if (holo.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function clientesOrdenados() {
+      var m = {};
+      estado.personal.forEach(function (p) {
+        var c = texto(p[COL_CLIENTE]) || 'Sin cliente';
+        m[c] = (m[c] || 0) + 1;
+      });
+      return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'es'); })
+        .map(function (k) { return { nombre: k, total: m[k] }; });
+    }
+
+    function proyectosOrdenados(base) {
+      var m = {};
+      (base || estado.personal).forEach(function (p) {
+        var pr = String(p[COL_PROYECTO] || 'Sin proyecto').trim() || 'Sin proyecto';
+        m[pr] = (m[pr] || 0) + 1;
+      });
+      return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'es'); })
+        .map(function (k) { return { nombre: k, total: m[k] }; });
+    }
+
+    /* ─────────────── Carga de datos (google.script.run) ─────────────── */
+
+    function ocultarCarga() { var c = $('carga'); if (c) c.style.display = 'none'; }
+
+    function mostrarError(msg) {
+      $('errorTexto').textContent = msg;
+      $('errorGlobal').classList.remove('hidden');
+      var kp = $('kpis'); if (kp) kp.innerHTML = '';
+      $('listaClientes').innerHTML = '';
+    }
+
+    /* ─── Datos de vista previa local (solo para abrir el archivo sin Apps Script) ───
+       Son la misma información real de la hoja "Personal". En el despliegue real
+       de Apps Script estos datos se ignoran: siempre se leen de la hoja.
+       Las columnas "Comp ..." son las 7 competencias (escala 1 a 5);
+       vacías = "Sin evaluar" (la mayoría del equipo aún sin evaluar). */
+    var DATOS_LOCALES = [
+      { 'ID': 'P-001', 'Cliente': 'Davivienda', 'Proyecto': 'Davibank', 'Nombre Completo': 'Yesid Alberto Orrego Restrepo', 'Ciudad': '', 'Correo': 'yesid.orrego@ceiba.com.co', 'Celular': '3106054579', 'Insignias Roles Autónomos': 5, 'Días Vacaciones Pendientes': 15, 'Próxima Fecha Medición IPC': new Date(2027, 2, 1), 'Resumen Último Seguimiento': '' },
+      { 'ID': 'P-003', 'Cliente': 'Davivienda', 'Proyecto': 'Davibank', 'Nombre Completo': 'Luis Felipe Martinez Ayala', 'Ciudad': '', 'Correo': 'luis.martinez@ceiba.com.co', 'Celular': '3005718121', 'Insignias Roles Autónomos': 4, 'Días Vacaciones Pendientes': 17, 'Próxima Fecha Medición IPC': new Date(2027, 2, 1), 'Resumen Último Seguimiento': '' },
+      { 'ID': 'P-004', 'Cliente': 'Davivienda', 'Proyecto': 'Davibank', 'Nombre Completo': 'Johan Steven Capera Peñuela', 'Ciudad': '', 'Correo': 'johan.capera@ceiba.com.co', 'Celular': '3108541343', 'Insignias Roles Autónomos': 4, 'Días Vacaciones Pendientes': 7, 'Próxima Fecha Medición IPC': new Date(2027, 4, 1), 'Resumen Último Seguimiento': '' },
+      { 'ID': 'P-012', 'Cliente': 'Davivienda', 'Proyecto': 'Davivienda', 'Nombre Completo': 'John Jairo Narváez Tamayo', 'Ciudad': '', 'Correo': 'john.narvaez@ceiba.com.co', 'Celular': '3115364067', 'Insignias Roles Autónomos': 5, 'Días Vacaciones Pendientes': 4, 'Próxima Fecha Medición IPC': new Date(2027, 1, 1), 'Resumen Último Seguimiento': 'Sprint 14/12/2026: Entregó todo el desarrollo de Empresas Mobile (equipo Empresas Insignia) y quedó finalizando pruebas de un servicio para consumir movimientos de comercios antes de salir de vacaciones. Cumplimiento de trazabilidad ICM al día (vacaciones e insignias). Revisión IPC: se aprueba en enero y el incremento se paga en febrero. Reincorporación: 4 de enero de 2027. Frecuencia de seguimiento pasa a mensual en 2027.', 'Comp Empático': 4, 'Comp Solucionador': 5, 'Comp Apasionado': 4, 'Comp Aprende Continuamente': 5, 'Comp Movilizador': 3, 'Comp Desarrolla Equipos': 4, 'Comp Asertivo': 4 },
+      { 'ID': 'P-013', 'Cliente': 'Davivienda', 'Proyecto': 'Davivienda', 'Nombre Completo': 'Emanuel Ricardo Sierra Muentes', 'Ciudad': '', 'Correo': 'emanuel.sierra@ceiba.com.co', 'Celular': '3017768234', 'Insignias Roles Autónomos': 5, 'Días Vacaciones Pendientes': 2, 'Próxima Fecha Medición IPC': new Date(2027, 10, 1), 'Resumen Último Seguimiento': 'Seguimiento 27/11/2026: Revisión de falsa alarma del sistema IPC; última evaluación IPC fue en octubre del año anterior, Jeisson verifica el estado en el sistema. Vacaciones validadas del 18 al 25 de enero (retorno 26 de enero, 6 días) y solicitud de pago de vacaciones en dinero aprobada. Bono navideño CREF vence el 12 de diciembre: revisar redención en Ceiba Coins o responder el correo con copia. La nueva vicepresidencia canceló las horas extra; actualmente corrige defectos en pruebas de producción (3 elementos pendientes).' },
+      { 'ID': 'P-014', 'Cliente': 'Mercado Libre', 'Proyecto': 'Meli', 'Nombre Completo': 'Jhon Alexander Jaramillo Muñoz', 'Ciudad': '', 'Correo': 'alexander.jaramillo@ceiba.com.co', 'Celular': '3012129921', 'Insignias Roles Autónomos': 0, 'Días Vacaciones Pendientes': 3, 'Próxima Fecha Medición IPC': '', 'Resumen Último Seguimiento': '' },
+      { 'ID': 'P-015', 'Cliente': 'Mercado Libre', 'Proyecto': 'Meli', 'Nombre Completo': 'Cristian Camilo Arcila Delgado', 'Ciudad': '', 'Correo': 'camilo.arcila@ceiba.com.co', 'Celular': '3102930543', 'Insignias Roles Autónomos': 1, 'Días Vacaciones Pendientes': 8, 'Próxima Fecha Medición IPC': '', 'Resumen Último Seguimiento': '' },
+      { 'ID': 'P-016', 'Cliente': 'Yalo', 'Proyecto': 'Yalo', 'Nombre Completo': 'Carolina Restrepo Rengifo', 'Ciudad': '', 'Correo': 'carolina.restrepo@ceiba.com.co', 'Celular': '3016413096', 'Insignias Roles Autónomos': 4, 'Días Vacaciones Pendientes': 10, 'Próxima Fecha Medición IPC': '', 'Resumen Último Seguimiento': '', 'Comp Empático': 5, 'Comp Solucionador': 3, 'Comp Apasionado': '', 'Comp Aprende Continuamente': 4, 'Comp Movilizador': 2, 'Comp Desarrolla Equipos': 3, 'Comp Asertivo': 4 }
+    ];
+
+    function cargarDatos() {
+      var diag = document.getElementById('diagEstado');
+      function d(m) { if (diag) diag.textContent = m; }
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        // Modo vista previa local: muestra los datos reales incrustados arriba.
+        d('google.script NO disponible -> modo vista previa local.');
+        ocultarCarga();
+        estado.personal = DATOS_LOCALES.slice();
+        var nota = document.getElementById('notaVistaPrevia');
+        if (nota) nota.classList.remove('hidden');
+        iniciar();
+        return;
+      }
+      // IMPORTANTE: llamar obtenerPersonal() DIRECTAMENTE. Encadenar esta
+      // llamada dentro del withSuccessHandler de otra (p. ej. ping()) puede
+      // quedar colgada sin respuesta en algunos despliegues de Apps Script.
+      var responded = false;
+      var intentos = 0;
+      function lanzar() {
+        intentos++;
+        d('Paso ' + intentos + ': llamando obtenerPersonal()…');
+        google.script.run
+          .withSuccessHandler(function (res) {
+            responded = true;
+            ocultarCarga();
+            if (res && res.error) { mostrarError(res.error); return; }
+            estado.personal = (res && res.personal) || [];
+            d(estado.personal.length + ' personas cargadas. Iniciando UI…');
+            iniciar();
+          })
+          .withFailureHandler(function (err) {
+            responded = true;
+            var msg = 'Fallo al obtener personal:\n' + (err && err.message ? err.message : String(err));
+            if (intentos < 3) {
+              d('Intento ' + intentos + ' fallo (' + msg + '). Reintentando en 3s…');
+              setTimeout(lanzar, 3000);
+              return;
+            }
+            ocultarCarga();
+            mostrarError(msg);
+          })
+          .obtenerPersonal();
+      }
+      lanzar();
+      // Respaldo definitivo: si tras 15s la RPC no responde ni con success
+      // ni con failure (llamadas colgadas, problema conocido de algunos
+      // deployments), la UI carga los datos incrustados reales para que el
+      // usuario siempre vea la información, sin quedarse en el spinner.
+      setTimeout(function () {
+        if (!responded) {
+          ocultarCarga();
+          estado.personal = DATOS_LOCALES.slice();
+          var nota = document.getElementById('notaVistaPrevia');
+          if (nota) nota.classList.remove('hidden');
+          try { iniciar(); } catch (e) {
+            var diag = document.getElementById('diagEstado');
+            if (diag) diag.textContent = 'ERROR al renderizar (fallback): ' + (e && e.message ? e.message : String(e));
+          }
+        }
+      }, 15000);
+    }
+
+    /* ─────────────── Inicialización ─────────────── */
+
+    function iniciar() {
+      mapaProyecto = {};
+      proyectosOrdenados().forEach(function (p, i) { mapaProyecto[p.nombre] = i; });
+
+      renderFiltros();
+
+      var h = new Date();
+      $('horaCarga').textContent = 'Cargado a las ' +
+        ('0' + h.getHours()).slice(-2) + ':' + ('0' + h.getMinutes()).slice(-2);
+
+      try {
+        renderTodo();
+      } catch (e) {
+        // Cualquier fallo de renderizado se muestra en pantalla (visible en
+        // el spinner de carga) en lugar de fallar en silencio.
+        var diag = document.getElementById('diagEstado');
+        if (diag) diag.textContent = 'ERROR al renderizar la UI: ' + (e && e.message ? e.message : String(e));
+        throw e;
+      }
+    }
+
+    /* Expande los clientes automáticamente cuando el usuario busca o filtra
+       un cliente/proyecto específico; sin filtro, inician contraídos. */
+    function clientesDebenExpandirse() {
+      return !!estado.buscador ||
+        estado.filtroCliente !== '__todos__' ||
+        estado.filtroProyecto !== '__todos__';
+    }
+
+    function renderTodo() {
+      renderInsignias();
+      renderVacaciones();
+      renderKpis();
+      renderClientes();
+      renderRanking();
+    }
+
+    function renderFiltros() {
+      var selC = $('filtroCliente');
+      selC.innerHTML = '<option value="__todos__">Todos los clientes</option>' +
+        clientesOrdenados().map(function (c) {
+          return '<option value="' + esc(c.nombre) + '">' + esc(c.nombre) + ' (' + c.total + ')</option>';
+        }).join('');
+      selC.value = estado.filtroCliente;
+
+      var base = estado.filtroCliente === '__todos__'
+        ? estado.personal
+        : estado.personal.filter(function (p) { return String(p[COL_CLIENTE] || '').trim() === estado.filtroCliente; });
+      var selP = $('filtroProyecto');
+      selP.innerHTML = '<option value="__todos__">Todos los proyectos</option>' +
+        proyectosOrdenados(base).map(function (p) {
+          return '<option value="' + esc(p.nombre) + '">' + esc(p.nombre) + ' (' + p.total + ')</option>';
+        }).join('');
+      selP.value = estado.filtroProyecto;
+    }
+
+    /* ─────────────── Tablero de insignias ─────────────── */
+
+    function calcularEstadisticas(lista) {
+      var total = lista.length;
+      var completados = 0, enProceso = 0, sinInsignias = 0;
+      lista.forEach(function (p) {
+        var n = insigniasDe(p);
+        if (n >= 5) completados++;
+        else if (n >= 1) enProceso++;
+        else sinInsignias++;
+      });
+      return { total: total, completados: completados, enProceso: enProceso, sinInsignias: sinInsignias,
+               pct: total ? Math.round((completados / total) * 100) : 0 };
+    }
+
+    function renderInsignias() {
+      var lista = personalFiltrado();
+      var s = calcularEstadisticas(lista);
+
+      $('insigniasContexto').textContent = estado.filtroCliente === '__todos__' && estado.filtroProyecto === '__todos__' && !estado.buscador
+        ? 'Toda la organización'
+        : 'Según filtro activo';
+
+      $('pctCumplimiento').textContent = s.pct + '%';
+      $('cntCompletados').textContent = s.completados + ' de ' + s.total + ' personas';
+      $('barraCumplimiento').style.width = s.pct + '%';
+
+      var niveles = [
+        { t: 'Completado (5/5)', n: s.completados, icono: '🏆', cls: 'bg-emerald-50 border-emerald-200', num: 'text-emerald-700' },
+        { t: 'En proceso (1–4)', n: s.enProceso, icono: '⚙️', cls: 'bg-amber-50 border-amber-200', num: 'text-amber-700' },
+        { t: 'Sin insignias (0)', n: s.sinInsignias, icono: '🔰', cls: 'bg-slate-50 border-slate-200', num: 'text-slate-600' }
+      ];
+      $('distNiveles').innerHTML = niveles.map(function (nv) {
+        var pct = s.total ? Math.round((nv.n / s.total) * 100) : 0;
+        return '<div class="rounded-xl border p-4 ' + nv.cls + '">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-bold text-slate-500">' + nv.icono + ' ' + esc(nv.t) + '</span>' +
+            '<span class="text-2xl font-extrabold ' + nv.num + '">' + nv.n + '</span>' +
+          '</div>' +
+          '<div class="h-1.5 bg-white/70 rounded-full overflow-hidden mt-2">' +
+            '<div class="h-full rounded-full ' + nv.num.replace('text-', 'bg-') + '" style="width:' + pct + '%"></div>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500 mt-1">' + pct + '% del total</p>' +
+        '</div>';
+      }).join('');
+
+      // Avance por proyecto (respetando el filtro de cliente si está activo)
+      var porProyecto = {};
+      lista.forEach(function (p) {
+        var pr = String(p[COL_PROYECTO] || 'Sin proyecto').trim() || 'Sin proyecto';
+        if (!porProyecto[pr]) porProyecto[pr] = { total: 0, completados: 0, cliente: texto(p[COL_CLIENTE]) || 'Sin cliente' };
+        porProyecto[pr].total++;
+        if (insigniasDe(p) >= 5) porProyecto[pr].completados++;
+      });
+      var claves = Object.keys(porProyecto).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+      if (!claves.length) {
+        $('avancePorProyecto').innerHTML = '<p class="text-sm text-slate-500">Sin datos para el filtro seleccionado.</p>';
+        return;
+      }
+      $('avancePorProyecto').innerHTML = claves.map(function (pr) {
+        var d = porProyecto[pr];
+        var pct = d.total ? Math.round((d.completados / d.total) * 100) : 0;
+        var ip = idxProyecto(pr);
+        return '<div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + CHIP_PROYECTO[ip % CHIP_PROYECTO.length] + '">' + esc(pr) + '</span>' +
+              '<span class="text-xs text-slate-400">Cliente: ' + esc(d.cliente) + '</span>' +
+            '</div>' +
+            '<span class="text-sm font-bold ' + (pct === 100 ? 'text-emerald-700' : 'text-slate-600') + '">' +
+              d.completados + '/' + d.total + ' certificados · ' + pct + '%</span>' +
+          '</div>' +
+          '<div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
+            '<div class="h-full rounded-full transition-all duration-500 ' +
+              (pct === 100 ? 'bg-[var(--ceiba-ok)]' : pct >= 50 ? 'bg-[var(--ceiba-secundario)]' : 'bg-amber-400') +
+              '" style="width:' + pct + '%"></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* ─────────────── Tablero de vacaciones pendientes ─────────────── */
+
+    function diasVacDe(p) {
+      var raw = p['Días Vacaciones Pendientes'];
+      return texto(raw) ? num(raw) : null;
+    }
+
+    function renderVacaciones() {
+      var lista = personalFiltrado();
+
+      $('vacacionesContexto').textContent = estado.filtroCliente === '__todos__' && estado.filtroProyecto === '__todos__' && !estado.buscador
+        ? 'Toda la organización'
+        : 'Según filtro activo';
+      $('umbralTexto').textContent = UMBRAL_ALERTA_DIAS;
+
+      // Total global de días pendientes (según filtro activo)
+      var totalDias = 0, conRegistro = 0, conPendientes = 0;
+      lista.forEach(function (p) {
+        var d = diasVacDe(p);
+        if (d === null) return;
+        conRegistro++;
+        totalDias += d;
+        if (d > 0) conPendientes++;
+      });
+      $('totalDiasVac').textContent = totalDias;
+      $('totalDiasVacNota').textContent = 'días en ' + conPendientes + ' persona(s) con acumulado';
+      $('vacResumenPersonas').innerHTML = 'Personas con registro: <b>' + conRegistro + '</b> de ' + lista.length +
+        (conRegistro < lista.length ? ' · <span class="text-amber-600 font-semibold">' + (lista.length - conRegistro) + ' sin registro</span>' : '');
+
+      // Personas con mayor acumulación (ordenadas desc, solo con días)
+      var conDias = lista.filter(function (p) { return diasVacDe(p) > 0; })
+        .sort(function (a, b) { return diasVacDe(b) - diasVacDe(a); });
+      var alertas = conDias.filter(function (p) { return diasVacDe(p) >= UMBRAL_AVISO_DIAS; });
+      $('vacAlertas').innerHTML = alertas.length ? alertas.map(function (p) {
+        var d = diasVacDe(p);
+        var critico = d >= UMBRAL_ALERTA_DIAS;
+        return '<div class="flex items-center justify-between gap-3 rounded-xl border p-3 ' +
+          (critico ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200') + '">' +
+          '<div class="min-w-0">' +
+            '<p class="font-bold text-sm text-slate-800 truncate">' + esc(p['Nombre Completo']) + '</p>' +
+            '<p class="text-xs text-slate-500">' + esc(texto(p[COL_CLIENTE]) || 'Sin cliente') + ' · ' + esc(String(p[COL_PROYECTO] || '—')) + '</p>' +
+          '</div>' +
+          '<span class="shrink-0 text-lg font-extrabold ' + (critico ? 'text-red-600' : 'text-amber-600') + '">' +
+            (critico ? '🔴 ' : '🟠 ') + d + ' d</span>' +
+        '</div>';
+      }).join('') : '<p class="text-sm text-slate-500">🟢 Sin personas con acumulación de ≥' + UMBRAL_AVISO_DIAS + ' días en la selección actual.</p>';
+
+      // ── Cuadrícula por Cliente con alerta y desglose interactivo ──
+      // Un cliente está en alerta si AL MENOS UNA persona supera
+      // UMBRAL_ALERTA_VACACIONES días pendientes.
+      $('umbralAlertaVacTexto').textContent = UMBRAL_ALERTA_VACACIONES;
+      var porCliente = {};
+      lista.forEach(function (p) {
+        var c = texto(p[COL_CLIENTE]) || 'Sin cliente';
+        if (!porCliente[c]) porCliente[c] = [];
+        porCliente[c].push(p);
+      });
+      function resumenCliente(ps) {
+        var dias = 0, personasConDias = 0, sobreUmbral = 0;
+        ps.forEach(function (p) {
+          var d = diasVacDe(p);
+          if (d === null) return;
+          dias += d;
+          if (d > 0) personasConDias++;
+          if (d > UMBRAL_ALERTA_VACACIONES) sobreUmbral++;
+        });
+        return { dias: dias, personas: ps.length, conPendientes: personasConDias, sobreUmbral: sobreUmbral };
+      }
+      var claves = Object.keys(porCliente).sort(function (a, b) {
+        return resumenCliente(porCliente[b]).dias - resumenCliente(porCliente[a]).dias || a.localeCompare(b, 'es');
+      });
+      if (!claves.length) {
+        $('vacDesgloseCliente').innerHTML =
+          '<p class="text-sm text-slate-500 md:col-span-2 xl:col-span-3">No hay clientes con el filtro seleccionado.</p>';
+        return;
+      }
+      $('vacDesgloseCliente').innerHTML = claves.map(function (c, gi) {
+        var ps = porCliente[c];
+        var r = resumenCliente(ps);
+        var enAlerta = r.sobreUmbral > 0;
+
+        // Detalle: todas las personas del cliente, de mayor a menor días,
+        // resaltando en rojo a quienes superan el umbral.
+        var detalle = ps.slice().sort(function (a, b) {
+          return (diasVacDe(b) || 0) - (diasVacDe(a) || 0);
+        }).map(function (p) {
+          var d = diasVacDe(p);
+          var sobre = d !== null && d > UMBRAL_ALERTA_VACACIONES;
+          return '<div class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 ' +
+              (sobre ? 'bg-red-50 border border-red-200' : 'bg-slate-50 border border-transparent') + '">' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-semibold truncate ' + (sobre ? 'text-red-700' : 'text-slate-700') + '">' +
+                esc(p['Nombre Completo']) + (sobre ? ' ⚠' : '') + '</p>' +
+              '<p class="text-[11px] text-slate-500 truncate">' + esc(String(p[COL_PROYECTO] || '—')) + '</p>' +
+            '</div>' +
+            '<span class="shrink-0 text-sm font-extrabold ' + (sobre ? 'text-red-600' : 'text-slate-600') + '">' +
+              (d === null ? 'Sin registro' : d + ' d') + '</span>' +
+          '</div>';
+        }).join('');
+
+        return '<article data-vac-card="' + gi + '" class="rounded-xl border-2 overflow-hidden transition-colors cursor-pointer ' +
+            (enAlerta ? 'border-red-300' : 'border-emerald-200') + '" ' +
+            'style="background:#fff" onclick="toggleDesgloseVac(this)">' +
+          '<div class="p-4 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<h4 class="font-bold text-sm text-slate-800 leading-tight">' + esc(c) + '</h4>' +
+              (enAlerta
+                ? '<span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">⚠ ' +
+                    r.sobreUmbral + ' persona' + (r.sobreUmbral === 1 ? '' : 's') + ' con +' + UMBRAL_ALERTA_VACACIONES + ' días</span>'
+                : '<span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">✅ Al día</span>') +
+            '</div>' +
+            '<div class="flex items-end gap-4">' +
+              '<div><p class="text-2xl font-extrabold leading-none ' + (enAlerta ? 'text-red-600' : 'text-slate-700') + '">' +
+                r.dias + '</p><p class="text-[11px] uppercase tracking-wide text-slate-400 mt-1">días pendientes</p></div>' +
+              '<div><p class="text-2xl font-extrabold leading-none" style="color:var(--ceiba-primario)">' +
+                r.personas + '</p><p class="text-[11px] uppercase tracking-wide text-slate-400 mt-1">personas</p></div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between pt-1">' +
+              '<button type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg border ' +
+                (enAlerta ? 'text-red-700 border-red-200 hover:bg-red-50' : 'text-slate-600 border-slate-200 hover:bg-slate-50') + '">' +
+                'Ver desglose ▾</button>' +
+              '<span class="text-[11px] text-slate-400">' + r.conPendientes + ' con acumulado</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hidden border-t ' + (enAlerta ? 'border-red-200 bg-red-50/40' : 'border-slate-200 bg-slate-50/60') + ' p-3 space-y-2" data-vac-detalle>' +
+            detalle +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    // Despliega/oculta el detalle dentro de la tarjeta (delegación propia del tablero)
+    window.toggleDesgloseVac = function (card) {
+      var det = card.querySelector('[data-vac-detalle]');
+      if (!det) return;
+      det.classList.toggle('hidden');
+      var btn = card.querySelector('button');
+      if (btn) btn.textContent = det.classList.contains('hidden') ? 'Ver desglose ▾' : 'Ocultar desglose ▴';
+    };
+
+    /* ─────────────── Ranking de cumplimiento por cliente ─────────────── */
+
+    /* Puntaje ponderado (0 a 100) que combina los 3 criterios:
+     *   1. Insignias (0-5): % de avance hacia 5/5 → puntaje 0-PESO_INSIGNIAS.
+     *   2. Vacaciones: cumple si ≤ LIMITE_VACACIONES_RANKING días → puntaje 0-PESO_VACACIONES
+     *      (sin registro de vacaciones = no verificable → 0 puntos).
+     *   3. Competencias: promedio 1-5 / 5 → puntaje 0-PESO_COMPETENCIAS;
+     *      "Sin evaluar" = 0 puntos en este rubro (con etiqueta sutil en la UI).
+     * Desempate: promedio más alto en competencias (null = -1, último). */
+    function puntajeRanking(p) {
+      var ins = insigniasDe(p);
+      var ptsIns = (ins / 5) * PESO_INSIGNIAS;
+
+      var dias = diasVacDe(p);
+      var okVac = dias !== null && dias <= LIMITE_VACACIONES_RANKING;
+      var ptsVac = okVac ? PESO_VACACIONES : 0;
+
+      var prom = promedioCompetencias(p);
+      var ptsComp = prom === null ? 0 : (prom / 5) * PESO_COMPETENCIAS;
+
+      return {
+        insignias: ins,
+        diasVac: dias,
+        okVac: okVac,
+        promedio: prom,
+        ptsInsignias: Math.round(ptsIns * 10) / 10,
+        ptsVacaciones: ptsVac,
+        ptsCompetencias: Math.round(ptsComp * 10) / 10,
+        total: Math.round((ptsIns + ptsVac + ptsComp) * 10) / 10,
+        sobresaliente: ins === 5 && okVac && prom !== null && prom >= PROMEDIO_SOBRESALIENTE
+      };
+    }
+
+    /* Comparador de personas para el ranking: mayor puntaje primero;
+       en empate, mayor promedio de competencias primero. */
+    function ordenRanking(a, b) {
+      var pa = a._rank, pb = b._rank;
+      return pb.total - pa.total ||
+        (pb.promedio === null ? -1 : pb.promedio) - (pa.promedio === null ? -1 : pa.promedio) ||
+        String(a['Nombre Completo'] || '').localeCompare(String(b['Nombre Completo'] || ''), 'es');
+    }
+
+    /* Color del chip de puntaje total según nivel de cumplimiento. */
+    function estiloPuntaje(total) {
+      if (total >= 80) return { cls: 'bg-emerald-100 text-emerald-800', num: 'text-emerald-700' };
+      if (total >= 60) return { cls: 'bg-amber-100 text-amber-800', num: 'text-amber-600' };
+      return { cls: 'bg-red-100 text-red-800', num: 'text-red-600' };
+    }
+
+    /* Medalla/indicador del Top 3 dentro de cada bloque de cliente. */
+    function indicadorPosicion(i) {
+      var base = 'w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold ';
+      if (i === 0) return '<span class="' + base + 'bg-amber-400 text-amber-950 ring-2 ring-amber-200" title="1er puesto">🥇</span>';
+      if (i === 1) return '<span class="' + base + 'bg-slate-300 text-slate-700" title="2do puesto">🥈</span>';
+      if (i === 2) return '<span class="' + base + 'bg-orange-300 text-orange-900" title="3er puesto">🥉</span>';
+      return '<span class="' + base + 'bg-slate-100 text-slate-500 border border-slate-200">' + (i + 1) + '</span>';
+    }
+
+    function renderRanking() {
+      var lista = personalFiltrado();
+      $('limiteRankingTexto').textContent = LIMITE_VACACIONES_RANKING;
+      // Refleja los pesos configurables en la UI.
+      $('pesoInsigniasTexto').textContent = PESO_INSIGNIAS;
+      $('pesoVacacionesTexto').textContent = PESO_VACACIONES;
+      $('pesoCompetenciasTexto').textContent = PESO_COMPETENCIAS;
+      $('pesoInsigniasCriterio').textContent = PESO_INSIGNIAS;
+      $('pesoVacacionesCriterio').textContent = PESO_VACACIONES;
+      $('pesoCompetenciasCriterio').textContent = PESO_COMPETENCIAS;
+
+      if (!lista.length) {
+        $('rankingClientes').innerHTML =
+          '<div class="bg-white card shadow-sm p-10 text-center text-slate-500">No hay personas con el filtro seleccionado.</div>';
+        return;
+      }
+
+      // Agrupa por cliente y calcula el puntaje de cada persona.
+      var porCliente = {};
+      lista.forEach(function (p) {
+        var c = texto(p[COL_CLIENTE]) || 'Sin cliente';
+        if (!porCliente[c]) porCliente[c] = [];
+        p._rank = puntajeRanking(p);
+        porCliente[c].push(p);
+      });
+
+      // Orden de bloques: primero quien mejor promedio de puntaje tiene.
+      function promedioPuntaje(personas) {
+        var s = personas.reduce(function (acc, p) { return acc + p._rank.total; }, 0);
+        return personas.length ? s / personas.length : 0;
+      }
+      var claves = Object.keys(porCliente).sort(function (a, b) {
+        return promedioPuntaje(porCliente[b]) - promedioPuntaje(porCliente[a]) || a.localeCompare(b, 'es');
+      });
+
+      $('rankingClientes').innerHTML = claves.map(function (c) {
+        var personas = porCliente[c].slice().sort(ordenRanking);
+        var promEq = Math.round(promedioPuntaje(personas) * 10) / 10;
+        var sobresalientes = personas.filter(function (p) { return p._rank.sobresaliente; }).length;
+
+        return '<section class="bg-white card shadow-sm overflow-hidden">' +
+          /* ── Encabezado del cliente ── */
+          '<div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5" style="background:linear-gradient(90deg,var(--ceiba-primario),var(--ceiba-primario-suave))">' +
+            '<h3 class="font-extrabold text-white text-base sm:text-lg">🏢 ' + esc(c) + '</h3>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-[var(--ceiba-primario)]">' +
+                '📊 Promedio del equipo: ' + promEq.toFixed(1) + ' / 100</span>' +
+              '<span class="px-3 py-1 rounded-full text-xs font-bold ' +
+                (sobresalientes > 0 ? 'bg-emerald-300 text-emerald-950' : 'bg-white/70 text-slate-600') + '">' +
+                '🌟 ' + sobresalientes + '/' + personas.length + ' sobresaliente' + (sobresalientes === 1 ? '' : 's') + '</span>' +
+            '</div>' +
+          '</div>' +
+          /* ── Ranking interno rankeado (#1, #2, #3…) ── */
+          '<ol class="divide-y divide-slate-100">' +
+            personas.map(function (p, i) {
+              var r = p._rank;
+              var est = estiloPuntaje(r.total);
+              return '<li class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:p-4 ' +
+                (i < 3 ? 'bg-emerald-50/40' : r.total < 60 ? 'bg-red-50/30' : '') + '">' +
+                indicadorPosicion(i) +
+                '<div class="min-w-0 flex-[1_1_180px]">' +
+                  '<p class="font-bold text-sm text-slate-800 truncate">' + esc(p['Nombre Completo']) + '</p>' +
+                  '<p class="text-xs text-slate-500 truncate">📁 ' + esc(String(p[COL_PROYECTO] || '—')) + '</p>' +
+                '</div>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' +
+                  (r.insignias === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') +
+                  '" title="Insignias: ' + r.ptsInsignias.toFixed(1) + ' de ' + PESO_INSIGNIAS + ' puntos">🏅 ' + r.insignias + '/5</span>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' +
+                  (r.diasVac === null ? 'bg-slate-100 text-slate-500'
+                    : r.okVac ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700') +
+                  '" title="Vacaciones: ' + r.ptsVacaciones + ' de ' + PESO_VACACIONES + ' puntos (≤ ' + LIMITE_VACACIONES_RANKING + ' días)">' +
+                  '🏖️ ' + (r.diasVac === null ? 'sin registro' : r.diasVac + ' d') + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' +
+                  (r.promedio === null ? 'bg-slate-100 text-slate-400 italic'
+                    : r.promedio >= PROMEDIO_SOBRESALIENTE ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800') +
+                  '" title="Competencias: ' + r.ptsCompetencias.toFixed(1) + ' de ' + PESO_COMPETENCIAS + ' puntos">' +
+                  '⭐ ' + (r.promedio === null ? 'Sin evaluar' : r.promedio.toFixed(1) + ' / 5.0') + '</span>' +
+                '<span class="ml-auto px-2.5 py-1 rounded-full text-sm font-extrabold ' + est.cls + '" ' +
+                  'title="Insignias ' + r.ptsInsignias.toFixed(1) + '/' + PESO_INSIGNIAS + ' · Vacaciones ' + r.ptsVacaciones + '/' + PESO_VACACIONES + ' · Competencias ' + r.ptsCompetencias.toFixed(1) + '/' + PESO_COMPETENCIAS + '">' +
+                  r.total.toFixed(1) + '%</span>' +
+              '</li>';
+            }).join('') +
+          '</ol>' +
+        '</section>';
+      }).join('');
+    }
+
+    /* ─────────────── KPIs ─────────────── */
+
+    function tarjetaKpi(titulo, valor, icono, o) {
+      var grad = o.clickeable ? GRADIENTES[o.idx % GRADIENTES.length] : 'kpi-card kpi-total';
+      var anillo = (o.clickeable && o.activo) ? 'kpi-activo' : '';
+      var cursor = o.clickeable ? 'cursor-pointer' : '';
+      return '<div ' + (o.clickeable ? 'data-filtro="' + esc(titulo) + '" role="button" tabindex="0"' : '') +
+        ' class="kpi card p-4 text-white flex flex-col justify-between min-h-[100px] transition ' + grad + ' ' + anillo + ' ' + cursor + '">' +
+        '<div class="flex items-start justify-between gap-2">' +
+          '<span class="text-[11px] font-bold uppercase tracking-wider text-white/80 truncate" title="' + esc(titulo) + '">' + esc(titulo) + '</span>' +
+          '<span class="text-lg leading-none">' + icono + '</span>' +
+        '</div>' +
+        '<div class="kpi-num text-3xl font-extrabold mt-1">' + valor + '</div>' +
+        '<div class="text-[11px] text-white/70">' + (o.clickeable ? 'personas · clic para filtrar' : 'registradas en total') + '</div>' +
+        '</div>';
+    }
+
+    function renderKpis() {
+      var html = tarjetaKpi('Total de personas', estado.personal.length, '👥',
+        { clickeable: false, activo: false, idx: 0 });
+      proyectosOrdenados().forEach(function (p, i) {
+        html += tarjetaKpi(p.nombre, p.total, '📁',
+          { clickeable: true, activo: estado.filtroProyecto === p.nombre, idx: i });
+      });
+      var kp = $('kpis'); if (kp) kp.innerHTML = html;
+      document.querySelectorAll('[data-filtro]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          estado.filtroProyecto = el.getAttribute('data-filtro');
+          $('filtroProyecto').value = estado.filtroProyecto;
+          renderTodo();
+        });
+      });
+    }
+
+    /* ─────────────── PESTAÑA CLIENTES: acordeones por cliente ─────────────── */
+
+    function renderClientes() {
+      var lista = personalFiltrado();
+
+      $('clientesContexto').textContent = lista.length === estado.personal.length
+        ? estado.personal.length + ' personas'
+        : 'Mostrando ' + lista.length + ' de ' + estado.personal.length + ' personas';
+
+      if (!lista.length) {
+        $('listaClientes').innerHTML =
+          '<div class="bg-white card shadow-sm p-10 text-center text-slate-500">No hay clientes ni personas con el filtro seleccionado.</div>';
+        return;
+      }
+
+      // Agrupa por cliente → proyecto → personas
+      var grupos = {};
+      lista.forEach(function (p) {
+        var c = texto(p[COL_CLIENTE]) || 'Sin cliente';
+        var pr = String(p[COL_PROYECTO] || 'Sin proyecto').trim() || 'Sin proyecto';
+        if (!grupos[c]) grupos[c] = { proyectos: {}, total: 0 };
+        if (!grupos[c].proyectos[pr]) grupos[c].proyectos[pr] = [];
+        grupos[c].proyectos[pr].push(p);
+        grupos[c].total++;
+      });
+
+      var claves = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+
+      // Con filtro/búsqueda activa se expanden automáticamente; si no, contraídos.
+      var abrir = clientesDebenExpandirse();
+
+      $('listaClientes').innerHTML = claves.map(function (c, gi) {
+        var g = grupos[c];
+        var cid = 'cli-' + gi;
+        var proyectos = Object.keys(g.proyectos).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+        var s = calcularEstadisticas(lista.filter(function (p) {
+          return (texto(p[COL_CLIENTE]) || 'Sin cliente') === c;
+        }));
+
+        return '<section class="bg-white card shadow-sm overflow-hidden">' +
+          /* ── Encabezado del cliente (siempre visible) ── */
+          '<button data-accion="toggle-cliente" data-objetivo="' + cid + '" aria-expanded="' + (abrir ? 'true' : 'false') + '" ' +
+            'class="w-full flex flex-wrap items-center gap-3 p-4 sm:p-5 text-left hover:bg-slate-50 transition">' +
+            '<span class="chev inline-flex w-8 h-8 shrink-0 items-center justify-center rounded-lg text-slate-400 bg-slate-50 border border-slate-100" ' +
+              'style="transform:' + (abrir ? 'rotate(180deg)' : 'none') + '">▾</span>' +
+            '<span class="min-w-0 flex-1">' +
+              '<span class="flex flex-wrap items-center gap-2">' +
+                '<span class="font-bold text-slate-800 text-base sm:text-lg">🏢 ' + esc(c) + '</span>' +
+              '</span>' +
+              '<span class="block text-sm text-slate-500">' +
+                '<b>' + g.total + '</b> persona(s) · <b>' + proyectos.length + '</b> proyecto(s) · 🏆 ' +
+                s.completados + '/' + s.total + ' con 5 insignias (' + s.pct + '%)' +
+              '</span>' +
+            '</span>' +
+          '</button>' +
+          /* ── Contenido expandible: proyectos y personas ── */
+          '<div id="' + cid + '" class="bloq-panel' + (abrir ? ' abierto' : '') + '"><div class="bloq-inner">' +
+            '<div class="border-t border-slate-100 p-3 sm:p-4 space-y-4">' +
+              proyectos.map(function (pr) {
+                var personas = g.proyectos[pr].slice().sort(function (a, b) {
+                  return String(a['Nombre Completo'] || '').localeCompare(String(b['Nombre Completo'] || ''), 'es');
+                });
+                return '<div class="rounded-xl border border-slate-100 overflow-hidden">' +
+                  '<div class="flex flex-wrap items-center gap-2 px-4 py-2.5" style="background:var(--ceiba-primario-suave)">' +
+                    '<span class="font-bold text-sm" style="color:var(--ceiba-primario)">📁 ' + esc(pr) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-full text-xs font-semibold chip-proy">' + personas.length + ' persona(s)</span>' +
+                  '</div>' +
+                  '<div class="p-3 space-y-3">' +
+                    personas.map(tarjetaPersona).join('') +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div></div>' +
+        '</section>';
+      }).join('');
+
+      document.querySelectorAll('[data-accion="toggle"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { alternarDetalles(btn); });
+      });
+      document.querySelectorAll('[data-accion="toggle-cliente"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { alternarBloque(btn); });
+      });
+    }
+
+    /* ── Bloque: Evaluación de Competencias (escala 1 a 5) ──
+     * Se muestra dentro del detalle desplegable de cada persona. */
+    function bloqueCompetencias(p) {
+      var valores = COMPETENCIAS.map(function (c) {
+        return { def: c, val: valorCompetencia(p, c.col) };
+      });
+      var promedio = promedioCompetencias(p);
+
+      var filas = valores.map(function (x) {
+        var v = x.val;
+        var color = v === null ? null : COLORES_NIVEL_COMP[v];
+        var bloques = [1, 2, 3, 4, 5].map(function (i) {
+          return '<span class="h-2 flex-1 rounded-full ' +
+            (v !== null && i <= v ? color.barra : 'bg-slate-200') + '"></span>';
+        }).join('');
+        return '<div class="flex items-center gap-3">' +
+          '<span class="w-full sm:w-56 shrink-0 text-sm font-semibold text-slate-700 truncate" title="' + esc(x.def.etiqueta) + '">' + esc(x.def.etiqueta) + '</span>' +
+          '<span class="flex-1 flex items-center gap-1" role="img" aria-label="' + esc(x.def.etiqueta) + ': ' + (v === null ? 'Sin evaluar' : v + ' de 5 — ' + ETIQUETAS_NIVEL_COMP[v]) + '">' + bloques + '</span>' +
+          (v === null
+            ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 shrink-0">Sin evaluar</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ' + color.chip + '">' + v + ' · ' + ETIQUETAS_NIVEL_COMP[v] + '</span>') +
+        '</div>';
+      }).join('');
+
+      var chipProm = promedio === null
+        ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Sin evaluar</span>'
+        : '<span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background:var(--ceiba-primario-suave); color:var(--ceiba-primario)">Promedio: ' + promedio.toFixed(1) + ' / 5.0</span>';
+
+      return '<section class="bg-white rounded-xl border border-slate-200 p-4 sm:col-span-2 lg:col-span-4">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+          '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Evaluación de Competencias (Escala 1 a 5)</h4>' +
+          chipProm +
+        '</div>' +
+        '<div class="grid gap-2.5">' + filas + '</div>' +
+        '<p class="text-[11px] text-slate-400 mt-3">1 Muy bajo · 2 Bajo · 3 Medio · 4 Alto · 5 Muy alto — el promedio se calcula con las competencias evaluadas.</p>' +
+      '</section>';
+    }
+
+    function tarjetaPersona(p) {
+      var nombre = String(p['Nombre Completo'] || '—');
+      var ciudad = texto(p['Ciudad']);
+      var correo = texto(p['Correo']);
+      var celular = texto(p['Celular']);
+      var resumen = texto(p['Resumen Último Seguimiento']);
+      var id = 'det-' + String(p.ID || nombre).replace(/[^a-zA-Z0-9_-]/g, '');
+
+      var insignias = insigniasDe(p);
+      var vacRaw = p['Días Vacaciones Pendientes'];
+      var vac = texto(vacRaw) ? num(vacRaw) : null;
+      var diasIPC = texto(p['Próxima Fecha Medición IPC']) ? diasHasta(p['Próxima Fecha Medición IPC']) : null;
+      var chip = diasIPC === null ? { cls: 'bg-slate-100 text-slate-500', txt: 'Sin fecha programada' } : chipIPC(diasIPC);
+
+      var estrellas = [0, 1, 2, 3, 4].map(function (i) {
+        return '<span class="' + (i < insignias ? 'text-amber-400' : 'text-slate-200') + '" title="Insignia ' + (i + 1) + '">★</span>';
+      }).join('');
+
+      var cajaVac, numVac, notaVac;
+      if (vac === null) {
+        cajaVac = 'bg-slate-50 border-slate-200'; numVac = 'text-slate-500'; notaVac = '⚪ Sin registro de vacaciones pendientes';
+      } else {
+        var nivelVac = vac >= 15 ? 'alto' : (vac >= 10 ? 'medio' : 'bajo');
+        cajaVac = nivelVac === 'alto' ? 'bg-red-50 border-red-200' : nivelVac === 'medio' ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200';
+        numVac = nivelVac === 'alto' ? 'text-red-600' : nivelVac === 'medio' ? 'text-amber-600' : 'text-slate-800';
+        notaVac = nivelVac === 'alto' ? '🔴 Acumulación alta: priorizar gestión con RH'
+          : nivelVac === 'medio' ? '🟠 Acumulación media: planear vacaciones'
+          : '🟢 Acumulación bajo control';
+      }
+
+      return '<article class="bg-slate-50/60 border border-slate-100 card overflow-hidden">' +
+        /* ── Fila principal: datos visibles de inmediato ── */
+        '<div class="flex flex-wrap items-center gap-3 p-4">' +
+          '<div class="w-11 h-11 shrink-0 rounded-full bg-[var(--ceiba-primario)] ' +
+            ' text-white flex items-center justify-center font-bold text-sm">' + iniciales(nombre) + '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="font-bold text-slate-800 truncate">' + esc(nombre) + '</h3>' +
+              '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' +
+                (insignias === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') + '">' +
+                insignias + '/5 🏅</span>' +
+              (vac !== null
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' +
+                    (vac >= 15 ? 'bg-red-100 text-red-700' : vac >= 10 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600') + '">' +
+                    '🏖️ ' + vac + ' día(s) vac. pend.</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">🏖️ sin registro</span>') +
+            '</div>' +
+            '<p class="text-sm text-slate-500 truncate">' +
+              (texto(p[COL_PROYECTO]) ? '📁 ' + esc(p[COL_PROYECTO]) + ' · ' : '') +
+              '📍 ' + (esc(ciudad) || 'Pendiente') +
+            '</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">' +
+            (correo ? '<a href="mailto:' + esc(correo) + '" class="text-[var(--ceiba-secundario-osc)] hover:underline font-medium">✉️ ' + esc(correo) + '</a>' : '') +
+            (celular ? '<span class="text-slate-600">📞 ' + esc(celular) + '</span>' : '') +
+          '</div>' +
+          '<button data-accion="toggle" data-objetivo="' + esc(id) + '" aria-expanded="false" ' +
+            'class="shrink-0 btn-detalle inline-flex items-center gap-1.5">' +
+            '<span class="txt">Ver detalles</span> <span class="chev inline-block transition-transform duration-300">▾</span>' +
+          '</button>' +
+        '</div>' +
+        /* ── Acordeón de detalles ── */
+        '<div id="' + id + '" class="detalle-panel">' +
+          '<div class="detalle-inner">' +
+            '<div class="border-t border-slate-100 bg-white px-4 py-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
+              /* 1. Progreso de insignias */
+              '<section class="bg-white rounded-xl border border-slate-200 p-4">' +
+                '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Insignias Roles Autónomos</h4>' +
+                '<div class="flex items-center gap-1 text-2xl leading-none mb-3">' + estrellas + '</div>' +
+                '<div class="h-2 bg-slate-100 rounded-full overflow-hidden">' +
+                  '<div class="h-full rounded-full transition-all ' + (insignias === 5 ? 'bg-[var(--ceiba-ok)]' : 'bg-amber-400') +
+                    '" style="width:' + (insignias * 20) + '%"></div>' +
+                '</div>' +
+                '<p class="text-sm mt-2 ' + (insignias === 5 ? 'text-emerald-700 font-bold' : 'text-slate-600') + '">' +
+                  (insignias === 5 ? '🏆 5/5 — ¡Insignias completadas!' : insignias + ' de 5 completadas') +
+                '</p>' +
+              '</section>' +
+              /* 2. Vacaciones pendientes */
+              '<section class="rounded-xl border p-4 ' + cajaVac + '">' +
+                '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Vacaciones Pendientes</h4>' +
+                (vac === null
+                  ? '<p class="text-2xl font-extrabold ' + numVac + '">—</p>'
+                  : '<p class="text-3xl font-extrabold ' + numVac + '">' + vac + ' <span class="text-sm font-semibold">días</span></p>') +
+                '<p class="text-xs mt-2 text-slate-600">' + notaVac + '</p>' +
+              '</section>' +
+              /* 3. Próxima medición IPC */
+              '<section class="bg-white rounded-xl border border-slate-200 p-4">' +
+                '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Próxima Medición IPC</h4>' +
+                '<p class="text-sm font-semibold text-slate-700 leading-snug">' + textoFecha(p['Próxima Fecha Medición IPC']) + '</p>' +
+                '<span class="inline-block mt-2 px-2 py-1 rounded-full text-xs font-bold ' + chip.cls + '">' + chip.txt + '</span>' +
+              '</section>' +
+              /* 4. Resumen del último seguimiento */
+              '<section class="bg-white rounded-xl border border-slate-200 p-4 sm:col-span-2 lg:col-span-1">' +
+                '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Resumen Último Seguimiento</h4>' +
+                '<p class="seguimiento text-sm text-slate-600 leading-relaxed">' + (esc(resumen) || 'Sin resumen registrado.') + '</p>' +
+              '</section>' +
+              /* 5. Evaluación de competencias (1 a 5) */
+              bloqueCompetencias(p) +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function alternarDetalles(btn) {
+      var panel = document.getElementById(btn.getAttribute('data-objetivo'));
+      if (!panel) return;
+      var abierto = panel.classList.toggle('abierto');
+      btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      var txt = btn.querySelector('.txt');
+      if (txt) txt.textContent = abierto ? 'Ocultar detalles' : 'Ver detalles';
+      var chev = btn.querySelector('.chev');
+      if (chev) chev.style.transform = abierto ? 'rotate(180deg)' : '';
+    }
+
+    function alternarBloque(btn) {
+      var panel = document.getElementById(btn.getAttribute('data-objetivo'));
+      if (!panel) return;
+      var abierto = panel.classList.toggle('abierto');
+      btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      var chev = btn.querySelector('.chev');
+      if (chev) chev.style.transform = abierto ? 'rotate(180deg)' : '';
+    }
+
+    /* ─────────────── Eventos de filtros ─────────────── */
+
+    $('filtroCliente').addEventListener('change', function () {
+      estado.filtroCliente = this.value;
+      // Si el proyecto actual ya no existe para el cliente, se resetea.
+      var base = estado.filtroCliente === '__todos__'
+        ? estado.personal
+        : estado.personal.filter(function (p) { return String(p[COL_CLIENTE] || '').trim() === estado.filtroCliente; });
+      var existe = estado.filtroProyecto === '__todos__' ||
+        base.some(function (p) { return String(p[COL_PROYECTO] || '').trim() === estado.filtroProyecto; });
+      if (!existe) { estado.filtroProyecto = '__todos__'; }
+      renderFiltros();
+      renderTodo();
+    });
+
+    $('filtroProyecto').addEventListener('change', function () {
+      estado.filtroProyecto = this.value;
+      renderTodo();
+    });
+
+    $('buscador').addEventListener('input', function () {
+      estado.buscador = this.value.trim();
+      renderTodo();
+    });
+
+    /* ─────────────── Pestañas de navegación ─────────────── */
+
+    document.querySelectorAll('[data-pestana]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var destino = btn.getAttribute('data-pestana');
+        document.querySelectorAll('[data-pestana]').forEach(function (b) {
+          var activa = b === btn;
+          b.classList.toggle('activa', activa);
+          b.classList.toggle('text-white/90', activa);
+          b.classList.toggle('text-white/60', !activa);
+        });
+        $('vista-tablero').classList.toggle('hidden', destino !== 'tablero');
+        $('vista-clientes').classList.toggle('hidden', destino !== 'clientes');
+        $('vista-ranking').classList.toggle('hidden', destino !== 'ranking');
+      });
+    });
+
+    /* ─────────────── Control global del acordeón de Clientes ─────────────── */
+
+    function alternarTodosLosClientes(abrir) {
+      document.querySelectorAll('[data-accion="toggle-cliente"]').forEach(function (btn) {
+        var panel = document.getElementById(btn.getAttribute('data-objetivo'));
+        if (!panel) return;
+        panel.classList.toggle('abierto', abrir);
+        btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        var chev = btn.querySelector('.chev');
+        if (chev) chev.style.transform = abrir ? 'rotate(180deg)' : 'none';
+      });
+    }
+
+    $('btnExpandirClientes').addEventListener('click', function () { alternarTodosLosClientes(true); });
+    $('btnContraerClientes').addEventListener('click', function () { alternarTodosLosClientes(false); });
+
+    /* ─────────────── Arranque ─────────────── */
+
+    cargarDatos();
+  })();
+  </script>
+</body>
+</html>
